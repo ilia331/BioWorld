@@ -39,8 +39,8 @@ insert into public.ecosystems (mission_no, title, initial_water, max_water, sett
   (4, 'Изчезващият хищник', 60, 100, '{
      "start":  {"grass": 220, "rabbit": 40, "fox": 6},
      "events": {"2": {"type": "disease", "species": "fox"}},
-     "goal":   {"type": "stable", "last_turns": 3, "max_change_percent": 20,
-                "text": "Трите вида оцеляват и се стабилизират."}
+     "goal":   {"type": "min_counts", "all_alive": true, "min": {"fox": 3, "rabbit": 5},
+                "text": "Спаси хищника: накрая поне 3 лисици и 5 зайци, и трите вида са живи."}
    }'),
   (5, 'Непредвидима година', 50, 100, '{
      "start":  {"grass": 200, "rabbit": 25, "fox": 4},

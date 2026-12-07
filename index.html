@@ -71,7 +71,7 @@
         <div class="home-vignette" aria-hidden="true"></div>
         <div class="home-copy">
           <span class="menu-kicker">ПАЗИТЕЛ НА ДОЛИНАТА · 5 МИСИИ</span>
-          <h2 id="home-title">Животът в долината<br><em>е в твоите ръце.</em></h2>
+          <h2 id="home-title">Животът в долината <br><em>е в твоите ръце.</em></h2>
           <p>Вода. Трева. Зайци. Лисици. Един жив свят, който се променя с всеки твой ход.</p>
           <nav class="home-actions" aria-label="Главно меню">
             <button id="home-start" class="menu-play" type="button">▶ ИГРАЙ</button>
@@ -120,7 +120,7 @@
         <div class="game-heading">
           <button id="back-button" class="back-button" type="button">← Мисии</button>
           <div class="game-identity"><h2 id="game-title">Мисия 1: Първи живот</h2><p id="game-goal" class="game-goal">Цел: и трите вида да оцелеят 10 хода.</p></div>
-          <span id="turn-badge" class="turn-badge">Ход 0 / 10</span>
+          <span id="turn-badge" class="turn-badge">Ход 1 / 10</span>
         </div>
         <section class="metrics" aria-label="Показатели на долината">
         <!-- main.js попълва числата от симулацията -->
@@ -179,6 +179,7 @@
         <section id="prediction-panel" class="card" aria-labelledby="prediction-title">
           <span class="console-kicker">СТЪПКА 02 / ПРОГНОЗА</span><h3 id="prediction-title">Какво ще се промени?</h3>
           <p id="prediction-progress" class="small-text">Прогноза: 0 от 4</p>
+          <p class="small-text prediction-hint">„=“ означава промяна до 5% (например вода 60 → 58).</p>
           <div class="prediction-list">
             <div class="prediction-row"><span>Вода</span><div class="choice-group" role="group" aria-label="Прогноза за водата" data-key="water"><button type="button" aria-label="Водата се увеличава" aria-pressed="false" data-value="up">↑</button><button type="button" aria-label="Водата не се променя" aria-pressed="false" data-value="same">=</button><button type="button" aria-label="Водата намалява" aria-pressed="false" data-value="down">↓</button></div></div>
             <div class="prediction-row"><span>Трева</span><div class="choice-group" role="group" aria-label="Прогноза за тревата" data-key="grass"><button type="button" aria-label="Тревата се увеличава" aria-pressed="false" data-value="up">↑</button><button type="button" aria-label="Тревата не се променя" aria-pressed="false" data-value="same">=</button><button type="button" aria-label="Тревата намалява" aria-pressed="false" data-value="down">↓</button></div></div>
@@ -225,7 +226,7 @@
           <p id="chart-message" class="small-text" role="status"></p>
         </section>
         <section id="journal-panel" class="card" aria-labelledby="diary-title" hidden>
-          <h3 id="diary-title">Дневник на причините</h3>
+          <h3 id="diary-title" class="visually-hidden">Дневник на причините</h3>
           <!-- main.js показва тук прогнозата, резултата и причините за последния ход -->
           <div id="diary"><p class="small-text">След първия ход тук ще видиш прогнозата си, резултата и защо долината се е променила.</p></div>
         </section></div></div>

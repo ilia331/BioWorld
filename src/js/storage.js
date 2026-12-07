@@ -111,24 +111,10 @@ async function createSimulation(missionNumber, state) {
 
 // Записва един изигран ход: новото състояние, популациите и реда в историята.
 // entry = { action, event, prediction, reasons, points }
+// Редът е важен: първо историята, накрая turn_no в simulations. Така turn_no сочи
+// само ходове, чиято история е записана, и при прекъсване „Продължи“ не вижда дупка.
 async function saveTurn(simulationId, state, entry, status) {
   await loadIds();
-  check(
-    await db.from("simulations")
-      .update({
-        turn_no: state.turn,
-        water: state.water,
-        status,
-        actions_used: usesToJson(state),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", simulationId),
-    "Запис на играта",
-  );
-  check(
-    await db.from("populations").upsert(populationRows(simulationId, state), { onConflict: "simulation_id,species_id" }),
-    "Запис на популациите",
-  );
   check(
     await db.from("simulation_history").insert({
       simulation_id: simulationId,
@@ -141,6 +127,22 @@ async function saveTurn(simulationId, state, entry, status) {
       understanding_points: entry.points,
     }),
     "Запис на хода",
+  );
+  check(
+    await db.from("populations").upsert(populationRows(simulationId, state), { onConflict: "simulation_id,species_id" }),
+    "Запис на популациите",
+  );
+  check(
+    await db.from("simulations")
+      .update({
+        turn_no: state.turn,
+        water: state.water,
+        status,
+        actions_used: usesToJson(state),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", simulationId),
+    "Запис на играта",
   );
 }
 
@@ -181,8 +183,24 @@ async function loadLatestGame() {
       .order("turn_no"),
     "Зареждане на историята",
   );
-  const history = rows.map((row) => ({ turn: row.turn_no, ...row.snapshot }));
-  const last = rows[rows.length - 1] || null;
+  // Само ходове 1…turn_no, по един ред на ход. Ако някой липсва, играта не може да се
+  // възстанови вярно (дневникът и условието „10 хода“ биха се объркали).
+  const byTurn = new Map();
+  for (const row of rows) {
+    if (row.turn_no >= 1 && row.turn_no <= state.turn && !byTurn.has(row.turn_no)) byTurn.set(row.turn_no, row);
+  }
+  const ordered = [];
+  for (let turn = 1; turn <= state.turn; turn++) {
+    if (!byTurn.has(turn)) {
+      return { id: simulation.id, missionNumber: simulation.ecosystems.mission_no, state, broken: true };
+    }
+    ordered.push(byTurn.get(turn));
+  }
+  // Числата на последния ход идват от историята, която се записва първа.
+  const lastSnapshot = ordered.at(-1)?.snapshot;
+  if (lastSnapshot) Object.assign(state, lastSnapshot);
+  const history = ordered.map((row) => ({ turn: row.turn_no, ...row.snapshot }));
+  const last = ordered.at(-1) || null;
 
-  return { id: simulation.id, missionNumber: simulation.ecosystems.mission_no, state, history, entries: rows, lastEntry: last };
+  return { id: simulation.id, missionNumber: simulation.ecosystems.mission_no, state, history, entries: ordered, lastEntry: last };
 }

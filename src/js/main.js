@@ -119,17 +119,31 @@ function openGame(mission, state, history, simulationId, entries = []) {
 async function startMission(mission) {
   const state = createInitialState(mission);
   openGame(mission, state, [state], null);
-  if (!user) return;
+  if (!user) {
+    saveNote.textContent = "Без вход — играта не се записва.";
+    return;
+  }
 
+  const current = game;
   setGameState("loading", "Създаване на нова игра в базата…");
   try {
-    game.simulationId = await createSimulation(mission.number, state);
+    const id = await createSimulation(mission.number, state);
+    // Ако междувременно е започната друга игра, този отговор не я засяга.
+    if (game !== current) return;
+    game.simulationId = id;
     saveNote.textContent = "Играта се записва след всеки ход.";
     setGameState("ready", "Готово за избор на действие и прогноза.");
   } catch (error) {
+    if (game !== current) return;
     saveNote.textContent = "Играта НЕ се записва: " + error.message;
     setGameState("ready", "Готово. Можеш да играеш и без запис.");
   }
+}
+
+// Съобщенията за „Продължи“ се виждат и от началния екран (панелът за вход се отваря).
+function showContinueMessage(text) {
+  setAuthMessage(text);
+  document.getElementById("auth-panel").hidden = false;
 }
 
 async function continueGame() {
@@ -137,7 +151,11 @@ async function continueGame() {
   try {
     const saved = await loadLatestGame();
     if (!saved) {
-      setAuthMessage("Няма незавършена записана игра.");
+      showContinueMessage("Няма незавършена записана игра.");
+      return;
+    }
+    if (saved.broken) {
+      showContinueMessage("Записът на тази игра е непълен (липсва ход). Започни мисията отначало.");
       return;
     }
     const mission = MISSIONS.find((m) => m.number === saved.missionNumber);
@@ -145,14 +163,16 @@ async function continueGame() {
     const entries = saved.entries.map((row, index) => ({
       turn: row.turn_no,
       comparison: comparePrediction(history[index], history[index + 1], row.prediction || {}),
-      reasons: [row.reason || "Няма записана причина."],
+      // В базата причините са записани като един текст; връщаме ги като списък.
+      reasons: row.reason ? row.reason.split(/(?<=\.)\s+/) : ["Няма записана причина."],
       event: { type: row.event || "none" },
       before: history[index], after: history[index + 1],
+      why: row.prediction?.why || "",
     }));
     openGame(mission, saved.state, history, saved.id, entries);
     saveNote.textContent = `Продължаваш записана игра от ход ${saved.state.turn}.`;
   } catch (error) {
-    setAuthMessage("Грешка при зареждане: " + error.message);
+    showContinueMessage("Грешка при зареждане: " + error.message);
   }
 }
 
@@ -191,7 +211,8 @@ function renderGame(previous) {
     box.dataset.trend = diff > 0 ? "up" : diff < 0 ? "down" : "same";
     box.dataset.critical = s[key] === 0 || (key === "water" && s.water < 20) ? "true" : "false";
   }
-  document.getElementById("turn-badge").textContent = `Ход ${s.turn} / 10`;
+  // Показваме хода, който се играе сега (1–10), а не броя изиграни ходове.
+  document.getElementById("turn-badge").textContent = `Ход ${Math.min(s.turn + 1, 10)} / 10`;
 
   // Прогноза за времето: играчът вижда кое събитие идва следващия ход.
   const next = s.turn < 10 ? eventForTurn(game.mission, s.turn + 1) : { type: "none" };
@@ -239,6 +260,13 @@ function renderScene(state) {
     `Вода ${state.water} · Трева ${state.grass} · Зайци ${state.rabbits} · Лисици ${state.foxes}`;
 }
 
+// Главната причина за промяната: първата, която не е самото действие на играча
+// („Засадена трева: +50“ не обяснява защо тревата после е намаляла).
+const ACTION_REASON = /^(Засадена трева|Възстановен водоем|Добавени зайци|Добавени лисици):/;
+function mainCause(reasons) {
+  return reasons.find((reason) => !ACTION_REASON.test(reason)) || reasons[0] || "Няма допълнително събитие.";
+}
+
 function paragraph(text, className) {
   const p = document.createElement("p");
   p.textContent = text;
@@ -276,6 +304,7 @@ function renderDiary() {
       }
     }
     section.append(table);
+    if (entry.why) section.append(paragraph(`Твоята мисъл: „${entry.why}“`, "diary-why"));
     const list = document.createElement("ul");
     list.className = "diary-reasons";
     for (const reason of entry.reasons) {
@@ -312,7 +341,7 @@ function showResult() {
   turns.innerHTML = "";
   for (const entry of keyDecisions(game.entries)) {
     const li = document.createElement("li");
-    li.textContent = `Ход ${entry.turn}: ${entry.reasons[0]}`;
+    li.textContent = `Ход ${entry.turn}: ${mainCause(entry.reasons)}`;
     turns.append(li);
   }
   document.getElementById("reflection-question").textContent =
@@ -401,7 +430,8 @@ function resetChoices() {
 }
 
 document.getElementById("change-action").addEventListener("click", () => {
-  for (const button of gameScreen.querySelectorAll("button[aria-pressed]")) button.setAttribute("aria-pressed", "false");
+  // Сменя се само действието — вече направените прогнози остават.
+  for (const button of actionList.querySelectorAll("button[aria-pressed]")) button.setAttribute("aria-pressed", "false");
   actionMessage.textContent = "Избери друго действие.";
   updateNextButton();
   actionList.querySelector("button:not(:disabled)").focus();
@@ -465,6 +495,9 @@ nextButton.addEventListener("click", async () => {
   for (const group of document.querySelectorAll(".choice-group")) {
     prediction[group.dataset.key] = group.querySelector('[aria-pressed="true"]').dataset.value;
   }
+  // „Защо мислиш така?“ — по желание; показва се в дневника и се записва с прогнозата.
+  const why = document.getElementById("reason").value.trim();
+  if (why) prediction.why = why;
 
   const result = simulateTurn(game.state, action, game.mission);
   if (!result.ok) {
@@ -478,7 +511,7 @@ nextButton.addEventListener("click", async () => {
   const comparison = comparePrediction(previous, result.state, prediction);
   game.points = (game.points || 0) + comparison.points;
   game.entries.push({ turn: result.state.turn, comparison, reasons: result.reasons,
-    event: result.event, before: previous, after: result.state });
+    event: result.event, before: previous, after: result.state, why });
 
   renderGame(previous);
   renderDiary();
@@ -494,20 +527,26 @@ nextButton.addEventListener("click", async () => {
     });
     document.getElementById("feedback-title").textContent = `Ход ${result.state.turn}: долината се промени`;
     document.getElementById("feedback-changes").textContent = changed.join(" · ") + ` · ${comparison.points} / 4 верни прогнози`;
-    document.getElementById("feedback-cause").textContent = result.reasons[0] || "Няма допълнително събитие.";
+    document.getElementById("feedback-cause").textContent = mainCause(result.reasons);
     turnFeedback.hidden = false;
     updateNextButton();
     document.getElementById("feedback-continue").focus();
   }
 
   if (game.simulationId) {
+    const current = game;
     setGameState("loading", "Записване на хода…");
     try {
       await saveTurn(game.simulationId, result.state,
         { action, event: result.event, prediction, reasons: result.reasons, points: comparison.points }, status);
+      if (game !== current) return;
       saveNote.textContent = `Ход ${result.state.turn} е записан.`;
     } catch (error) {
-      saveNote.textContent = "Ходът НЕ се записа: " + error.message;
+      if (game !== current) return;
+      // Спираме записа, за да няма „дупка“ в историята: „Продължи“ ще върне
+      // последния успешно записан ход.
+      game.simulationId = null;
+      saveNote.textContent = "Ходът НЕ се записа: " + error.message + " Записът спря за тази игра.";
     }
     setGameState("ready", status === "active" ? "Готово за следващия ход." : "Мисията приключи след 10 хода.");
     if (status !== "active") nextButton.disabled = true;
@@ -533,6 +572,7 @@ async function refreshContinueButton() {
     continueButton.disabled = !saved;
     homeContinueButton.disabled = !saved;
     continueButton.title = saved ? `Мисия ${saved.missionNumber}, ход ${saved.state.turn}` : "Няма незавършена игра";
+    homeContinueButton.title = continueButton.title;
   } catch (error) {
     continueButton.title = "Грешка: " + error.message;
   }
@@ -543,7 +583,12 @@ function renderAccount() {
   document.getElementById("account-button").textContent = user ? "Профил" : "Вход / Регистрация";
   authForm.hidden = Boolean(user);
   signOutButton.hidden = !user;
-  saveNote.textContent = user ? "Играта се записва след всеки ход." : "Без вход — играта не се записва.";
+  // Игра, започната без вход, няма запис в базата — не обещаваме, че се записва.
+  if (game && !game.simulationId && game.state.turn < 10) {
+    saveNote.textContent = user ? "Тази игра не се записва — започни мисията отново, за да се записва." : "Без вход — играта не се записва.";
+  } else {
+    saveNote.textContent = user ? "Играта се записва след всеки ход." : "Без вход — играта не се записва.";
+  }
   refreshContinueButton();
 }
 

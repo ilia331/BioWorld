@@ -38,13 +38,15 @@ const MISSIONS = [
   {
     number: 4,
     title: "Изчезващият хищник",
-    goalText: "Трите вида оцеляват и се стабилизират.",
+    goalText: "Спаси хищника: накрая поне 3 лисици и 5 зайци, и трите вида са живи.",
     level: "🌿🌿🌿",
     locked: false,
     initialWater: 60,
     start: { grass: 220, rabbits: 40, foxes: 6 },
     events: { 2: { type: "disease", species: "foxes" } },
-    goal: { type: "stable", lastTurns: 3, maxChange: 0.2 },
+    // Преди: „под 20% промяна в последните 3 хода“ — печелеше се само с „Добави зайци“
+    // на ходове 8–10 (0,04% от всички игри). Сега разумна игра (трева + вода) печели.
+    goal: { type: "min_counts", allAlive: true, min: { foxes: 3, rabbits: 5 } },
   },
   {
     number: 5,
