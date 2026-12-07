@@ -126,7 +126,6 @@ function simulateTurn(state, action, mission) {
   let newRabbits = H + rabbitsBorn - rabbitsStarved - rabbitsHunted;
 
   if (H > 0 && food < 1) reasons.push("Тревата не стига за всички зайци → част от тях гладуват.");
-  if (H > 0 && grassEaten > grassGrown) reasons.push("Зайците изяждат повече трева, отколкото пораства → тревата намалява.");
 
   // 5. ЛИСИЦИ. Колко от нужната плячка имат (0 до 1).
   const prey = C > 0 ? Math.min(1, H / (SIM.rabbitsPerFox * C)) : 0;
@@ -136,9 +135,11 @@ function simulateTurn(state, action, mission) {
   const foxesDied = SIM.foxDeath * C;
   let newFoxes = C + foxesBorn - foxesStarved - foxesDied;
 
-  if (C > 0 && H === 0) reasons.push("Няма зайци → лисиците нямат плячка и не се размножават.");
-  else if (C > 0 && prey < 1) reasons.push("Малко зайци за лисиците → част от лисиците гладуват.");
-  if (C > 0 && rabbitsHunted > 0) reasons.push("Лисиците ловуват зайци → зайците намаляват.");
+  // Причината за лисиците се добавя по-долу, за да са причините по реда на веригата.
+  let foxReason = null;
+  if (C > 0 && H === 0) foxReason = "Няма зайци → лисиците нямат плячка и не се размножават.";
+  else if (C > 0 && prey < 1) foxReason = "Малко зайци за лисиците → част от лисиците гладуват.";
+  else if (foxesBorn > 0) foxReason = "Лисиците имат достатъчно плячка → раждат се нови лисици.";
 
   // Болестта отнема част от засегнатия вид (от стойността в началото на хода).
   if (event.type === "disease") {
@@ -162,6 +163,27 @@ function simulateTurn(state, action, mission) {
     rabbitUses: state.rabbitUses + (action === "add-rabbits" ? 1 : 0),
     foxUses: state.foxUses + (action === "add-foxes" ? 1 : 0),
   };
+
+  // Причините за посоката сравняват края на хода с числата ПРЕДИ хода (state) —
+  // същите, които ученикът вижда в дневника. Иначе дневникът можеше да пише
+  // „зайците намаляват“, докато те всъщност са се увеличили (напр. 20 → 24).
+  if (next.grass < state.grass && H > 0 && grassEaten > grassGrown) {
+    reasons.push("Зайците изяждат повече трева, отколкото пораства → тревата намалява.");
+  } else if (next.grass > state.grass && grassGrown > grassEaten) {
+    reasons.push("Тревата пораства повече, отколкото изяждат зайците → тревата се увеличава.");
+  } else if (next.grass > state.grass && action === "plant-grass") {
+    reasons.push("Засадената трева е повече от изядената → тревата се увеличава.");
+  }
+  if (next.rabbits < state.rabbits && C > 0 && rabbitsHunted > 0) {
+    reasons.push("Лисиците ловуват зайци → зайците намаляват.");
+  } else if (next.rabbits > state.rabbits && rabbitsBorn > rabbitsStarved + rabbitsHunted) {
+    reasons.push(rabbitsHunted > 0
+      ? "Лисиците ловуват зайци, но се раждат повече нови → зайците се увеличават."
+      : "Зайците имат достатъчно трева → раждат се нови зайци.");
+  } else if (next.rabbits > state.rabbits && action === "add-rabbits") {
+    reasons.push("Добавените зайци са повече от загубените → зайците се увеличават.");
+  }
+  if (foxReason) reasons.push(foxReason);
 
   if (P > 0 && next.grass === 0) reasons.push("Тревата изчезна от долината.");
   if (H > 0 && next.rabbits === 0) reasons.push("Зайците изчезнаха от долината.");
@@ -210,8 +232,11 @@ function evaluateGoal(mission, history) {
     conditions.push({ text: "И трите вида са живи.", ok: allAlive });
   }
   if (goal.type === "min_counts") {
-    conditions.push({ text: `Тревата е поне ${goal.min.grass}.`, ok: last.grass >= goal.min.grass });
-    conditions.push({ text: `Зайците са поне ${goal.min.rabbits}.`, ok: last.rabbits >= goal.min.rabbits });
+    if (goal.allAlive) conditions.push({ text: "И трите вида са живи.", ok: allAlive });
+    const minText = { grass: "Тревата е поне", rabbits: "Зайците са поне", foxes: "Лисиците са поне" };
+    for (const [key, min] of Object.entries(goal.min)) {
+      conditions.push({ text: `${minText[key]} ${min}.`, ok: last[key] >= min });
+    }
   }
   if (goal.type === "stable") {
     conditions.push({ text: "И трите вида са живи.", ok: allAlive });
@@ -229,7 +254,7 @@ function evaluateGoal(mission, history) {
     conditions.push({ text: "В долината има вода.", ok: last.water > 0 });
   }
 
-  const finished = history.length === 11;
+  const finished = last.turn === 10;
   conditions.unshift({ text: "Изиграни са всичките 10 хода.", ok: finished });
   return { success: conditions.every((c) => c.ok), conditions };
 }

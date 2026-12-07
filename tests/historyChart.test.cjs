@@ -20,14 +20,14 @@ test("графиката има четири линии и точка за вс�
   assert.deepEqual(Array.from(data.datasets[3].rawValues), [5, 4]);
 });
 
-test("ключовите ходове са трите с най-голяма промяна", () => {
+test("ключовите ходове са трите с най-голяма промяна, подредени по ход", () => {
   const entries = [
     { turn: 1, before: first, after: { ...first, water: 49 } },
     { turn: 2, before: first, after: { ...first, grass: 300 } },
     { turn: 3, before: first, after: { ...first, rabbits: 50 } },
     { turn: 4, before: first, after: { ...first, foxes: 15 } },
   ];
-  assert.deepEqual(Array.from(context.keyDecisions(entries), (entry) => entry.turn), [2, 4, 3]);
+  assert.deepEqual(Array.from(context.keyDecisions(entries), (entry) => entry.turn), [2, 3, 4]);
 });
 
 test("петте мисии са достъпни", () => {

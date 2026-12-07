@@ -82,6 +82,44 @@ test("при нула зайци лисиците не се размножава
   assert.ok(result.state.foxes < 10);
 });
 
+test("причините в дневника не противоречат на посоката на промяната", () => {
+  // Преди: при 20 → 24 зайци дневникът пишеше „зайците намаляват“.
+  const actions = ["plant-grass", "restore-water", "add-rabbits", "add-foxes", "none"];
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rules = [
+    ["тревата намалява", "grass", (a, b) => b < a],
+    ["тревата се увеличава", "grass", (a, b) => b > a],
+    ["зайците намаляват", "rabbits", (a, b) => b < a],
+    ["зайците се увеличават", "rabbits", (a, b) => b > a],
+    ["раждат се нови зайци", "rabbits", (a, b) => b > a],
+  ];
+  for (const mission of MISSIONS) {
+    for (let game = 0; game < 200; game++) {
+      let current = createInitialState(mission);
+      for (let turn = 0; turn < 10; turn++) {
+        let result = simulateTurn(current, actions[Math.floor(random() * 5)], mission);
+        if (!result.ok) result = simulateTurn(current, "none", mission);
+        for (const reason of result.reasons) {
+          for (const [text, key, holds] of rules) {
+            if (reason.includes(text)) {
+              assert.ok(holds(current[key], result.state[key]),
+                `„${reason}“, но ${key}: ${current[key]} → ${result.state[key]}`);
+            }
+          }
+        }
+        current = result.state;
+      }
+    }
+  }
+});
+
+test("ръчен пример 1 вече не казва, че зайците намаляват", () => {
+  const result = simulateTurn(createInitialState(mission1), "none", mission1);
+  assert.equal(result.state.rabbits, 24);
+  assert.ok(!result.reasons.some((r) => r.includes("зайците намаляват")));
+});
+
 test("стойностите никога не са отрицателни и не надхвърлят максимума", () => {
   const actions = ["plant-grass", "restore-water", "add-rabbits", "add-foxes", "none"];
   let seed = 42;
@@ -185,6 +223,22 @@ test("мисия 2: без намеса водата пада под 20 и ми�
   const result = evaluateGoal(mission2, history);
   assert.equal(result.success, false);
   assert.equal(result.conditions.find((c) => c.text.includes("Водата")).ok, false);
+});
+
+test("мисия 4: разумна игра (трева + вода) печели, а без намеса — не", () => {
+  const mission4 = MISSIONS[3];
+  const smart = play(mission4, ["plant-grass", "plant-grass", "plant-grass", "plant-grass", "plant-grass",
+    "restore-water", "restore-water", "plant-grass", "add-rabbits", "add-rabbits"]);
+  assert.equal(evaluateGoal(mission4, smart).success, true, JSON.stringify(smart.at(-1)));
+  assert.equal(evaluateGoal(mission4, play(mission4, Array(10).fill("none"))).success, false);
+});
+
+test("„изиграни 10 хода“ се проверява по номера на хода", () => {
+  const history = play(mission1, Array(10).fill("none"));
+  assert.equal(evaluateGoal(mission1, history).conditions[0].ok, true);
+  // Непълна история (напр. липсващ ред) не прави завършена игра „незавършена“.
+  assert.equal(evaluateGoal(mission1, [history[0], history[10]]).conditions[0].ok, true);
+  assert.equal(evaluateGoal(mission1, history.slice(0, 6)).conditions[0].ok, false);
 });
 
 // ---------- Данните на мисиите съвпадат с базата ----------

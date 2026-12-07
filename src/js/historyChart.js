@@ -27,7 +27,8 @@ function keyDecisions(entries) {
     ...entry,
     change: CHART_LINES.reduce((sum, line) =>
       sum + Math.abs(entry.after[line.key] - entry.before[line.key]) / line.max, 0),
-  })).sort((a, b) => b.change - a.change).slice(0, 3);
+  })).sort((a, b) => b.change - a.change).slice(0, 3)
+    .sort((a, b) => a.turn - b.turn); // показваме ги по реда на ходовете
 }
 
 function drawHistoryChart(canvas, history) {
