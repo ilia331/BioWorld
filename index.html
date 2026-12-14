@@ -17,6 +17,7 @@
   <script src="src/js/storage.js" defer></script>
   <script src="src/js/historyChart.js" defer></script>
   <script src="src/js/main.js" defer></script>
+  <script src="src/js/devMode.js" defer></script>
   <!-- 3D долина: Three.js r186 от CDN чрез importmap (без npm и без build).
        Последният ред пренасочва вътрешния импорт към минифицирания файл (~195 KB gzip общо). -->
   <script type="importmap">
@@ -40,6 +41,7 @@
       </div>
       <div class="account-buttons">
         <span id="account-name" class="account-name"></span>
+        <button id="dev-button" class="dev-button" type="button" title="Как работи кодът и алгоритъмът">‹/› Dev</button>
         <button id="account-button" type="button">Вход / Регистрация</button>
       </div>
     </div>
@@ -167,7 +169,7 @@
             <path d="M0 590v-65q139-35 269 3l-61 62Z" fill="#1b453a" opacity=".72"/><use href="#round-tree" transform="translate(45 580) scale(1.33)"/><use href="#pine-tree" transform="translate(944 560) scale(1.18)"/>
           </svg>
           <div id="valley-3d" class="valley-3d" hidden></div>
-          <div class="scene-bottomline"><span id="scene-caption">Вода 60 · Трева 200 · Зайци 20 · Лисици 4</span><span class="scene-scale">ДОЛИНА 01 / НАБЛЮДЕНИЕ</span></div>
+          <div class="scene-bottomline"><span id="scene-caption">Вода 60 · Трева 200 · Зайци 20 · Лисици 4</span><span class="scene-scale" id="scene-scale">ДОЛИНА 01 / НАБЛЮДЕНИЕ</span></div>
           <div id="turn-feedback" class="turn-feedback" role="dialog" aria-labelledby="feedback-title" hidden><span class="eyebrow">ПОСЛЕДИЦИ ОТ ХОДА</span><h3 id="feedback-title">Долината се промени</h3><p id="feedback-changes"></p><p id="feedback-cause"></p><button id="feedback-continue" class="button button-primary" type="button">▶ ПРОДЪЛЖИ</button></div>
         </section>
 
@@ -259,5 +261,12 @@
   </main>
 
   <footer class="footer"><p>Училищен проект · 10. клас · <span id="status">начална версия</span></p></footer>
+  <!-- Dev режим: обяснение на кода и алгоритъма (src/js/devMode.js) -->
+  <div id="dev-overlay" class="game-overlay dev-overlay" hidden>
+    <div class="overlay-panel dev-panel" role="dialog" aria-modal="true" aria-labelledby="dev-title">
+      <div class="overlay-heading"><h3 id="dev-title">‹/› Dev режим: как работи BioWorld</h3><button id="dev-close" type="button" aria-label="Затвори Dev режима">✕</button></div>
+      <div id="dev-content" class="dev-content"></div>
+    </div>
+  </div>
 </body>
 </html>

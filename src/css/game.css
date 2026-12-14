@@ -310,3 +310,22 @@ body[data-screen="home"] .footer, body[data-screen="game"] .footer, body[data-sc
   .scene3d-bubble { animation:none; }
 }
 @keyframes scene3d-fade { 0%, 80% { opacity:1; } 100% { opacity:0; } }
+
+/* Dev режим (src/js/devMode.js) */
+.account-buttons .dev-button { font-family:ui-monospace,Consolas,monospace; color:#ffe2a0; background:#0c2725; border:1px dashed #d4b77b; }
+.dev-overlay { z-index:60; }
+.dev-panel { width:min(860px,100vw); }
+.dev-content section { margin-bottom:22px; padding:14px 16px; background:#0f302a; border:1px solid #3e6a56; border-radius:8px; }
+.dev-content h4 { margin:0 0 10px; color:#ffe2a0; font-size:1.05rem; }
+.dev-content p, .dev-content li { line-height:1.5; font-size:.92rem; }
+.dev-content code { padding:1px 5px; color:#d9f0c4; background:#08201d; border-radius:4px; font-size:.85rem; }
+.dev-note { color:#c8dbc8; font-size:.85rem !important; }
+.dev-table { width:100%; border-collapse:collapse; font-size:.88rem; }
+.dev-table th, .dev-table td { padding:7px 8px; text-align:left; vertical-align:top; border-bottom:1px solid #2f5747; }
+.dev-table th { color:#ffe2a0; white-space:nowrap; }
+.dev-params { max-width:360px; }
+.dev-flow { display:flex; flex-wrap:wrap; gap:6px; padding:0; list-style:none; counter-reset:flow; }
+.dev-flow li { counter-increment:flow; padding:6px 10px; background:#1d4a3d; border:1px solid #5f8a6f; border-radius:6px; font-size:.82rem !important; }
+.dev-flow li::before { content:counter(flow) ". "; color:#ffe2a0; font-weight:700; }
+.dev-steps li { margin-bottom:8px; }
+@media (max-width:700px) { .dev-content section { padding:10px; } .dev-table { font-size:.8rem; } }

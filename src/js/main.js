@@ -107,6 +107,7 @@ function openGame(mission, state, history, simulationId, entries = []) {
   game = { mission, state, history, simulationId, entries,
     points: entries.reduce((sum, entry) => sum + entry.comparison.points, 0) };
   document.getElementById("game-title").textContent = `Мисия ${mission.number}: ${mission.title}`;
+  document.getElementById("scene-scale").textContent = `ДОЛИНА ${String(mission.number).padStart(2, "0")} / НАБЛЮДЕНИЕ`;
   document.getElementById("game-goal").textContent = `Цел: ${mission.goalText}`;
   showScreen("game");
   renderGame(null);
@@ -114,6 +115,13 @@ function openGame(mission, state, history, simulationId, entries = []) {
   turnFeedback.hidden = true;
   resetChoices();
   actionList.querySelector("button:not(:disabled)").focus();
+}
+
+// Ако базата не отговори (слаб интернет), не блокираме играта: след 8 секунди
+// продължаваме без запис. Иначе „Изпълни хода“ стоеше неактивен без край.
+function withTimeout(promise, ms = 8000) {
+  return Promise.race([promise, new Promise((_, reject) =>
+    setTimeout(() => reject(new Error("базата не отговаря (слаб интернет).")), ms))]);
 }
 
 async function startMission(mission) {
@@ -127,7 +135,7 @@ async function startMission(mission) {
   const current = game;
   setGameState("loading", "Създаване на нова игра в базата…");
   try {
-    const id = await createSimulation(mission.number, state);
+    const id = await withTimeout(createSimulation(mission.number, state));
     // Ако междувременно е започната друга игра, този отговор не я засяга.
     if (game !== current) return;
     game.simulationId = id;
@@ -511,7 +519,7 @@ nextButton.addEventListener("click", async () => {
   const comparison = comparePrediction(previous, result.state, prediction);
   game.points = (game.points || 0) + comparison.points;
   game.entries.push({ turn: result.state.turn, comparison, reasons: result.reasons,
-    event: result.event, before: previous, after: result.state, why });
+    event: result.event, before: previous, after: result.state, why, action, details: result.details });
 
   renderGame(previous);
   renderDiary();
@@ -537,8 +545,8 @@ nextButton.addEventListener("click", async () => {
     const current = game;
     setGameState("loading", "Записване на хода…");
     try {
-      await saveTurn(game.simulationId, result.state,
-        { action, event: result.event, prediction, reasons: result.reasons, points: comparison.points }, status);
+      await withTimeout(saveTurn(game.simulationId, result.state,
+        { action, event: result.event, prediction, reasons: result.reasons, points: comparison.points }, status));
       if (game !== current) return;
       saveNote.textContent = `Ход ${result.state.turn} е записан.`;
     } catch (error) {

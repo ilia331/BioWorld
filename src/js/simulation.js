@@ -142,10 +142,12 @@ function simulateTurn(state, action, mission) {
   else if (foxesBorn > 0) foxReason = "Лисиците имат достатъчно плячка → раждат се нови лисици.";
 
   // Болестта отнема част от засегнатия вид (от стойността в началото на хода).
+  let diseaseLoss = null;
   if (event.type === "disease") {
     const names = { grass: "тревата", rabbits: "зайците", foxes: "лисиците" };
     const start = { grass: P, rabbits: H, foxes: C };
     const loss = SIM.diseaseLoss * start[event.species];
+    diseaseLoss = { species: event.species, loss };
     if (event.species === "grass") newGrass -= loss;
     if (event.species === "rabbits") newRabbits -= loss;
     if (event.species === "foxes") newFoxes -= loss;
@@ -190,7 +192,14 @@ function simulateTurn(state, action, mission) {
   if (C > 0 && next.foxes === 0) reasons.push("Лисиците изчезнаха от долината.");
   if (reasons.length === 0) reasons.push("Спокоен ход: долината се променя бавно.");
 
-  return { ok: true, error: null, state: next, event, reasons };
+  // Междинните стойности — само за обяснение (бутон „Dev“). Не влияят на играта.
+  const details = {
+    action, P, H, C, waterChange, W, waterFactor, freeSpace, grassGrown, grassEaten,
+    food, rabbitsBorn, rabbitsStarved, rabbitsHunted, prey, foxesBorn, foxesStarved, foxesDied,
+    diseaseLoss, newGrass, newRabbits, newFoxes,
+  };
+
+  return { ok: true, error: null, state: next, event, reasons, details };
 }
 
 // Посока на промяна: "up", "same" или "down".

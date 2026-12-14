@@ -624,6 +624,10 @@ function placeInstances(mesh, spots, modelCount, heightScale, blobs, blobSize) {
   }
   mesh.count = n;
   mesh.instanceMatrix.needsUpdate = true;
+  // Three.js пази границите на мрежата от първото докосване. Нулираме ги, иначе
+  // кликът върху заек или лисица на ново място не я „улучва“.
+  mesh.boundingSphere = null;
+  mesh.boundingBox = null;
   if (blobs) {
     blobs.count = n;
     blobs.instanceMatrix.needsUpdate = true;
@@ -1375,12 +1379,18 @@ function setPreview(action, state, mission) {
     any = true;
     const net = sum(kind);
     const percent = effects[kind].find((effect) => effect.percent);
-    const big = percent ? `−${Math.abs(percent.percent)}%` : `${net > 0 ? "+" : "−"}${Math.abs(net)}`;
+    // Действие + болест в един ход (напр. +2 лисици и −30%): показваме и двете,
+    // иначе етикетът казваше „↑ −30%“.
+    const mixed = Boolean(percent) && effects[kind].some((effect) => !effect.percent);
+    const signed = `${net > 0 ? "+" : "−"}${Math.abs(net)}`;
+    const big = mixed ? `${signed} · −${Math.abs(percent.percent)}%` : percent ? `−${Math.abs(percent.percent)}%` : signed;
+    const arrow = mixed ? "↕" : percent ? "↓" : net > 0 ? "↑" : "↓";
+    const direction = mixed ? "mixed" : percent || net <= 0 ? "down" : "up";
     // Един ефект → само причината („засаждане“); няколко → разбивка („водоем +25 · суша −20“).
     const detail = effects[kind].length === 1 ? effects[kind][0].text
       : effects[kind].map((effect) => `${effect.text} ${effect.percent ? "−" + Math.abs(effect.percent) + "%" : (effect.value > 0 ? "+" : "−") + Math.abs(effect.value)}`).join(" · ");
-    const node = element("span", `scene3d-label scene3d-ghost ${net > 0 ? "up" : "down"}`);
-    node.append(icon(INFO[kind].icon), element("strong", null, `${net > 0 ? "↑" : "↓"} ${big}`), element("small", null, detail));
+    const node = element("span", `scene3d-label scene3d-ghost ${direction}`);
+    node.append(icon(INFO[kind].icon), element("strong", null, `${arrow} ${big}`), element("small", null, detail));
     addFloating(node, kind, Infinity, "ghost");
   }
   previewEffects = any ? effects : null;
