@@ -329,3 +329,5 @@ body[data-screen="home"] .footer, body[data-screen="game"] .footer, body[data-sc
 .dev-flow li::before { content:counter(flow) ". "; color:#ffe2a0; font-weight:700; }
 .dev-steps li { margin-bottom:8px; }
 @media (max-width:700px) { .dev-content section { padding:10px; } .dev-table { font-size:.8rem; } }
+/* На телефон двата бутона горе стоят на един ред. */
+@media (max-width:480px) { .account-buttons { flex-wrap:nowrap; gap:6px; } .dev-word, .top-bar .subtitle { display:none; } }

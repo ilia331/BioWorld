@@ -94,11 +94,6 @@ function showScreen(screen) {
 
 document.getElementById("home-start").addEventListener("click", () => showScreen("missions"));
 document.getElementById("home-missions").addEventListener("click", () => showScreen("missions"));
-document.getElementById("home-rules").addEventListener("click", () => {
-  const help = document.getElementById("home-help");
-  help.open = true;
-  help.querySelector("summary").focus();
-});
 document.getElementById("missions-home").addEventListener("click", () => showScreen("home"));
 
 // ---------- Започване и продължаване на игра ----------

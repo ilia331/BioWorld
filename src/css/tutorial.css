@@ -1,0 +1,80 @@
+/* Обучение с Бухльо (src/js/tutorial.js) */
+.menu-tutorial { border-color:#ffe29c; background:#2b5a3fd9; }
+.menu-tutorial small { margin-left:8px; padding:2px 7px; border-radius:99px; color:#18372e; background:#ffe29c; font-size:.68rem; font-weight:800; }
+
+.tut-cards { position:fixed; z-index:80; inset:0; display:grid; place-items:center; overflow:auto; padding:14px; box-sizing:border-box; background:#041b1be0; }
+.tut-card { position:relative; width:min(600px,100%); box-sizing:border-box; padding:18px 22px 22px; overflow:hidden; color:#f4efda; background:#153a33; border:1px solid #d4b77b; border-radius:14px; box-shadow:0 24px 60px #020e0cb3; }
+.tut-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.tut-dots { display:flex; gap:6px; }
+.tut-dots i { width:26px; height:5px; border-radius:9px; background:#3e6a56; }
+.tut-dots i.on { background:#ffe29c; }
+.tut-skip { min-height:36px; padding:4px 10px; color:#c8dbc8; background:none; border:0; border-radius:6px; font-size:.85rem; cursor:pointer; }
+.tut-skip:hover { color:#fff; background:#ffffff14; }
+.tut-say { display:flex; gap:14px; align-items:flex-start; }
+.tut-say h2 { margin:0 0 6px; color:#ffe2a0; font-size:1.25rem; line-height:1.25; }
+.tut-say p { margin:0; min-height:3em; line-height:1.5; }
+.tut-say p[data-mood="right"] { color:#c6efc4; }
+.tut-say p[data-mood="wrong"] { color:#ffd3a3; }
+.tut-owl { flex:none; font-size:3rem; line-height:1; animation:tut-nod 2.6s ease-in-out infinite; }
+
+.tut-chain { display:flex; justify-content:center; align-items:center; gap:8px; margin:18px 0; color:#d4b77b; }
+.tut-slot { display:grid; place-items:center; width:58px; height:58px; box-sizing:border-box; border:2px dashed #5f8a6f; border-radius:12px; color:#7fa58d; font-size:1.1rem; }
+.tut-slot.filled { border:2px solid #ffe29c; background:#1d4a3d; font-size:1.9rem; animation:tut-pop .35s ease-out; }
+.tut-tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.tut-tile { display:grid; justify-items:center; gap:4px; min-height:84px; padding:10px 4px; color:#f4efda; background:#24564a; border:1px solid #8db49a; border-radius:10px; font-weight:700; cursor:pointer; }
+.tut-tile > span:first-child:not(.visually-hidden) { font-size:2rem; line-height:1.1; }
+.tut-tile:hover:not(:disabled) { background:#2f6d5b; }
+.tut-tile:disabled { opacity:.3; cursor:default; }
+.tut-tile.small { display:block; min-height:48px; font-size:1.05rem; }
+.tut-tile.active { border-color:#ffe29c; background:#2f6d5b; }
+.tut-tile.done::after { content:" ✓"; color:#c6efc4; }
+.tut-tile.shake { animation:tut-shake .35s; }
+
+.tut-lab { margin:14px 0; padding:10px 14px; background:#0c2725; border-radius:10px; }
+.tut-turn { margin:0 0 6px; color:#ffe2a0; font-weight:800; }
+.tut-row { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:34px; border-top:1px solid #24483e; }
+.tut-herd { overflow:hidden; white-space:nowrap; font-size:1.1rem; letter-spacing:-1px; }
+.tut-row strong { flex:none; font-size:.9rem; font-variant-numeric:tabular-nums; }
+.tut-row.gone { color:#ffb29a; }
+
+.tut-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.tut-main, .tut-second { min-height:46px; padding:10px 20px; border-radius:8px; font-weight:800; cursor:pointer; }
+.tut-main { color:#18372e; background:#ffd98a; border:1px solid #ffe6a7; }
+.tut-main:hover:not(:disabled) { background:#ffe8aa; }
+.tut-main:disabled { color:#d4dfd2; background:#3f574b; border-color:#5f7a6b; cursor:not-allowed; }
+.tut-second { color:#f7f2d7; background:#24564a; border:1px solid #8db49a; }
+.tut-main:focus-visible, .tut-second:focus-visible, .tut-tile:focus-visible, .tut-skip:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+
+/* Водачът върху истинския екран: петното само осветява, кликовете минават към играта. */
+.tut-coach { position:fixed; z-index:80; inset:0; pointer-events:none; }
+.tut-spot { position:absolute; box-sizing:border-box; border:3px solid #ffe29c; border-radius:12px; box-shadow:0 0 0 9999px #041b1bc7; animation:tut-glow 1.5s ease-in-out infinite; }
+.tut-bubble { position:absolute; width:min(370px,calc(100vw - 20px)); box-sizing:border-box; padding:14px 16px; color:#f4efda; background:#153a33; border:1px solid #d4b77b; border-radius:12px; box-shadow:0 14px 36px #020e0ccc; pointer-events:auto; }
+.tut-bubble .tut-skip { position:absolute; top:4px; right:4px; }
+.tut-bubble .tut-say h2 { padding-right:26px; font-size:1.05rem; }
+.tut-bubble .tut-say p { min-height:0; font-size:.95rem; }
+.tut-bubble .tut-owl { font-size:2.2rem; }
+.tut-foot { display:flex; justify-content:space-between; align-items:center; min-height:24px; margin-top:8px; color:#a9c4b0; font-size:.8rem; }
+.tut-foot .tut-main { min-height:40px; padding:6px 16px; }
+
+.tut-tips { display:grid; gap:8px; margin:14px 0 0; padding:0; list-style:none; }
+.tut-tips li { display:flex; gap:12px; align-items:center; padding:10px 12px; background:#0f302a; border-radius:8px; line-height:1.4; }
+.tut-tips span { font-size:1.5rem; }
+.tut-party { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.tut-party i { position:absolute; bottom:-40px; font-size:1.6rem; font-style:normal; opacity:0; animation:tut-rise 2.8s ease-out 1 both; }
+
+@keyframes tut-nod { 50% { transform:rotate(-7deg) translateY(-2px); } }
+@keyframes tut-pop { 0% { transform:scale(.4); } 70% { transform:scale(1.15); } }
+@keyframes tut-shake { 25% { transform:translateX(-6px); } 50% { transform:translateX(6px); } 75% { transform:translateX(-4px); } }
+@keyframes tut-glow { 50% { border-color:#fff; } }
+@keyframes tut-rise { 15% { opacity:1; } 100% { transform:translateY(-560px) rotate(35deg); opacity:0; } }
+@media (max-width:480px) {
+  .tut-card { padding:14px; }
+  .tut-owl { font-size:2.3rem; }
+  .tut-slot { width:50px; height:50px; }
+  .tut-chain { gap:5px; }
+  .tut-actions button { flex:1 1 100%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .tut-owl, .tut-spot, .tut-slot.filled, .tut-tile.shake { animation:none; }
+  .tut-party { display:none; }
+}

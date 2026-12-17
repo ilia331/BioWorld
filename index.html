@@ -7,6 +7,7 @@
   <title>BioWorld — Долината на равновесието</title>
   <link rel="stylesheet" href="src/css/style.css">
   <link rel="stylesheet" href="src/css/game.css">
+  <link rel="stylesheet" href="src/css/tutorial.css">
   <!-- Библиотеката на Supabase (вход и запис). Без интернет играта работи, но не записва. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
@@ -18,6 +19,7 @@
   <script src="src/js/historyChart.js" defer></script>
   <script src="src/js/main.js" defer></script>
   <script src="src/js/devMode.js" defer></script>
+  <script src="src/js/tutorial.js" defer></script>
   <!-- 3D долина: Three.js r186 от CDN чрез importmap (без npm и без build).
        Последният ред пренасочва вътрешния импорт към минифицирания файл (~195 KB gzip общо). -->
   <script type="importmap">
@@ -41,7 +43,7 @@
       </div>
       <div class="account-buttons">
         <span id="account-name" class="account-name"></span>
-        <button id="dev-button" class="dev-button" type="button" title="Как работи кодът и алгоритъмът">‹/› Dev</button>
+        <button id="dev-button" class="dev-button" type="button" title="Как работи кодът и алгоритъмът" aria-label="Dev режим: как работи кодът">‹/›<span class="dev-word"> Dev</span></button>
         <button id="account-button" type="button">Вход / Регистрация</button>
       </div>
     </div>
@@ -79,7 +81,7 @@
             <button id="home-start" class="menu-play" type="button">▶ ИГРАЙ</button>
             <button id="home-missions" class="menu-option" type="button">Избор на мисия <span aria-hidden="true">↗</span></button>
             <button id="home-continue" class="menu-option" type="button" disabled>Продължи <span aria-hidden="true">↗</span></button>
-            <button id="home-rules" class="menu-option" type="button">Как се играе <span aria-hidden="true">↗</span></button>
+            <button id="home-tutorial" class="menu-option menu-tutorial" type="button">🦉 Как се играе <small>2 минути</small></button>
           </nav>
         </div>
         <div class="home-corner">10 ХОДА <span>·</span> 4 РЕСУРСА <span>·</span> 1 ДОЛИНА</div>
